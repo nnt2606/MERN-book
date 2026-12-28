@@ -24,10 +24,10 @@ const refreshToken = (_id, role) =>{
 }
 
 export const signupUser = async(req, res) =>{
-    const{name, email, password, roles} = req.body;
-    console.log(email + " "+password);
+    // roles are deliberately not read here: only /signupAdmin may grant them
+    const{name, email, password} = req.body;
     try{
-        const user = await User.signup({name, email, password, roles});
+        await User.signup({name, email, password});
 
         res.sendStatus(200);
     }catch(error){
@@ -38,7 +38,6 @@ export const signupUser = async(req, res) =>{
 
 export const signupAdmin = async(req, res) =>{
     const{name, email, password, roles} = req.body;
-    console.log(name+" "+email+" "+password);
     try{
         const user = await User.signup({name, email, password, roles});
 

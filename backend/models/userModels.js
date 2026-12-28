@@ -80,18 +80,24 @@ const userSchema = new mongoose.Schema(
         }
     },
     {
-        timestamps: true
+        timestamps: true,
+        // Never send credentials to a client, whichever endpoint returns the user
+        toJSON: {
+            transform: (doc, ret) => {
+                delete ret.password;
+                delete ret.refreshToken;
+                return ret;
+            }
+        }
     }
 )
 
-userSchema.statics.signup = async function({name, email, password, roles}) {
-    console.log(email + " "+password);
+userSchema.statics.signup = async function({name, email, password, roles = []}) {
     if(!email || !password){
         throw Error('All field must be filled')
     }
 
     const exists = await this.findOne({email});
-    console.log(exists);
     if(exists) {
         throw Error('Email already in use')
     }
@@ -100,7 +106,7 @@ userSchema.statics.signup = async function({name, email, password, roles}) {
 
     const user = new this({name, email, password: hash });
     // console.log(roles);
-    if(roles!==null){
+    if(Array.isArray(roles)){
         if(roles.includes('admin')){
             user.roles.Admin = 1984;
         }

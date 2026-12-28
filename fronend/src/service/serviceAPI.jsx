@@ -91,8 +91,8 @@ export const getOrderByUser = async() =>{
     return response;
 }
 
-export const getOrderByAdmin = async() =>{
-    const response = await axiosInstance.post('/api/getOrderByAdmin');
+export const getOrderByAdmin = async(queryString = '') =>{
+    const response = await axiosInstance.post('/api/getOrderByAdmin'+queryString);
     return response;
 }
 
