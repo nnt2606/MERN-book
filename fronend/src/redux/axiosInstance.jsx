@@ -47,7 +47,6 @@ axiosInstance.interceptors.response.use(
         console.log("RESPONSE>TRY: REFRESH TOKEN OK");
 
         const updatedToken = store.getState().auth.token;
-        console.log("TOKEN UPDATE: "+ updatedToken)
         originalRequest.headers['Authorization'] = `Bearer ${updatedToken}`;
         
         return axiosInstance(originalRequest);

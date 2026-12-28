@@ -45,7 +45,6 @@ const Register = () => {
 
     const handleSubmit = async (e) =>{
         // e.preventDefault();
-        console.log(name, user, pwd);
         const data = JSON.stringify({name: name, email: user, password: pwd, roles:[]});
         const response = await signup(data);
         if(response.status !== 200){

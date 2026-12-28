@@ -10,6 +10,7 @@ import discountBookRoute from '../routes/discountBookRoute.js';
 import recommendRoute from '../routes/recommendRoute.js';
 import { requiredAuth } from "./verifyJWT.js";
 import cookieParser from 'cookie-parser';
+import { rejectOperators } from './rejectOperators.js';
 const allowedOrigins = [
     'http://127.0.0.1:5173',
     'http://localhost:5173',
@@ -37,6 +38,7 @@ export default function(app) {
     app.use(cors(corsOptions));
     //Middleware for cookie
     app.use(cookieParser());
+    app.use(rejectOperators);
 
     app.get('/',(request, response) =>{
         response.json({mssg: 'Hello world'})

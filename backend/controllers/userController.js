@@ -46,7 +46,13 @@ export const addItemToCart = async(req, res) => {
     try{
         const{copyId, quantity} = req.body;
         const _id = req._id;
+        if(!Number.isInteger(quantity) || quantity < 1){
+            return res.status(400).json({message: 'Quantity must be a positive whole number'});
+        }
         const book = await Copy.findById(copyId);
+        if(!book){
+            return res.status(404).json({message: 'Book not found'});
+        }
         const user = await User.findById(_id);
         if(!user) {
             throw new Error('User not found');
@@ -84,7 +90,9 @@ export const updateQuantityItemInCart = async(req, res) =>{
     try{
         const{copyId, quantity} = req.body;
         const _id = req._id;
-        const book = await Copy.findById(copyId);
+        if(!Number.isInteger(quantity) || quantity < 1){
+            return res.status(400).json({message: 'Quantity must be a positive whole number'});
+        }
         const user = await User.findById(_id).populate({path:'cart.copyId', model:'Copy', populate:[ {path:'bookId', model:'Book'}, {path:'discount', model: 'DiscountBook'}]});
         if(!user) {
             throw new Error('User not found');

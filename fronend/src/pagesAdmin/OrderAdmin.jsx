@@ -1,4 +1,4 @@
-import { Table, Select, Modal, Button, Tag, Card, Descriptions, Image, Flex } from "antd";
+import { Table, Select, Modal, Button, Tag, Card, Descriptions, Image, Flex, message } from "antd";
 import { useState, useEffect } from "react";
 import { cancelOrderAdmin, getOrderByAdmin, updateDeliveryOrder } from "../service/serviceAPI";
 import { defaultImg } from "../assets";
@@ -83,8 +83,12 @@ const columnsDetail = [
     }
 ]
 
+const PAGE_SIZE = 10;
+
 const OrderAdmin = () =>{
     const [order, setOrder] = useState([]);
+    const [page, setPage] = useState(1);
+    const [totalItem, setTotalItem] = useState(0);
     const [open, setOpen] = useState(false);
     const [color, setColor] = useState('blue');
 
@@ -100,31 +104,30 @@ const OrderAdmin = () =>{
     }
 
     const handleStatusChange = async (value, record) =>{
-        if(value === "On delivery"){
-            const response = await updateDeliveryOrder({_id: record.key});
-            if(response === 200){
-                setOrder(response.data);
+        try{
+            if(value === "On delivery"){
+                await updateDeliveryOrder({_id: record.key});
             }
-        }
-        if(value === "Cancel") {
-            const response = await cancelOrderAdmin({_id: record.key});
-            if(response === 200){
-                setOrder(response.data);
+            if(value === "Cancel") {
+                await cancelOrderAdmin({_id: record.key});
             }
+        }catch(error){
+            message.error(error.response?.data?.message ?? "Could not update the order");
         }
-
+        fetchData(page);
     }
 
-    const fetchData = async()=>{
-        const response = await getOrderByAdmin();
+    const fetchData = async(pages)=>{
+        const response = await getOrderByAdmin(`?page=${pages}&limit=${PAGE_SIZE}`);
         if(response.status === 200){
             setOrder(response.data.order);
+            setTotalItem(response.data.totalRecords);
         }
     }
 
     useEffect(()=>{
-        fetchData();
-    }, []);
+        fetchData(page);
+    }, [page]);
 
     const data = order.map((item,index)=>({
         key : item._id,
@@ -167,7 +170,7 @@ const OrderAdmin = () =>{
             dataIndex: 'number',
             key: 'number',
             align: 'center',
-            render: (text, record, index) => index + 1,
+            render: (text, record, index) => (page - 1) * PAGE_SIZE + index + 1,
         },
         {
             title: "Address",
@@ -217,7 +220,7 @@ const OrderAdmin = () =>{
                     return(
                         <div>
                             <Select
-                            defaultValue={record.status}
+                            value={record.status}
                             onChange={(value)=>handleStatusChange(value, record)}
                             disabled={record.status==="Done" || record.status==="Cancel"}
                             >
@@ -241,6 +244,13 @@ const OrderAdmin = () =>{
                     <Table
                     columns={columns}
                     dataSource={data}
+                    pagination={{
+                        current: page,
+                        pageSize: PAGE_SIZE,
+                        total: totalItem,
+                        showSizeChanger: false,
+                        onChange: setPage
+                    }}
                      />
                 </Card>
             </div>

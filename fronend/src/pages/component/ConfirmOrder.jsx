@@ -4,6 +4,7 @@ import { createOrder, getAddress, getCart } from "../../service/serviceAPI";
 import { defaultImg } from "../../assets";
 import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 import { orderReducer } from "../../redux/userSlice";
 const {TextArea} = Input;
 
@@ -132,10 +133,13 @@ const ConfirmOrder = () =>{
         setSubtotal(total);
     }
     const handleConfirm = async () =>{
-        const response = await createOrder({userNote: note, subtotal: subtotal, discount: save, shippingcharge: 30000})
-        if(response.status === 200){
+        try{
+            // The server works out the prices from the cart
+            await createOrder({userNote: note});
             dispatch(orderReducer());
             setSuccess(true);
+        }catch(error){
+            toast.error(error.response?.data?.message ?? "Could not place the order");
         }
     }
     
